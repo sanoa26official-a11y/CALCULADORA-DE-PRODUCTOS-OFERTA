@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ofertas COD</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: white;
+            margin: 0 auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); font-size: 24px; }
+        
+        .input-group { margin-bottom: 15px; }
+        
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover { background-color: #1d4ed8; }
+
+        .results { margin-top: 25px; }
+
+        .card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .card h3 { margin-top: 0; color: var(--dark); border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; }
+
+        .val { font-weight: bold; color: var(--primary); }
+        
+        .profit { color: var(--secondary); font-weight: bold; font-size: 1.1em; }
+
+        .warning { font-size: 12px; color: #64748b; margin-top: 10px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Calculadora de Ofertas</h1>
+    
+    <div class="input-group">
+        <label>Costo del Producto ($)</label>
+        <input type="number" id="costo" placeholder="Ej: 10" value="10">
+    </div>
+
+    <div class="input-group">
+        <label>Costo de Envío ($)</label>
+        <input type="number" id="envio" placeholder="Ej: 5" value="5">
+    </div>
+
+    <div class="input-group">
+        <label>Ganancia deseada por 1 unidad ($)</label>
+        <input type="number" id="gananciaBase" placeholder="Ej: 10" value="10">
+    </div>
+
+    <div class="input-group">
+        <label>% de Entrega Efectiva (Efectividad COD)</label>
+        <input type="number" id="efectividad" placeholder="Ej: 80" value="80">
+    </div>
+
+    <button onclick="calcular()">Calcular Ofertas Irresistibles</button>
+
+    <div id="results" class="results" style="display:none;">
+        
+        <div class="card">
+            <h3>🛒 Oferta Individual (1 Unidad)</h3>
+            <p>Precio Sugerido: <span class="val" id="p1"></span></p>
+            <p>Ganancia Real Estimada: <span class="profit" id="g1"></span></p>
+        </div>
+
+        <div class="card" style="border-left-color: #f59e0b;">
+            <h3>🔥 Oferta 1+1 (2da al 50% G)</h3>
+            <p>Precio Sugerido: <span class="val" id="p2"></span></p>
+            <p>Ganancia Total Estimada: <span class="profit" id="g2"></span></p>
+            <p class="warning">* Ganas el 100% en el 1ero y 50% en el 2do.</p>
+        </div>
+
+        <div class="card" style="border-left-color: var(--primary);">
+            <h3>🚀 Oferta 2+1 GRATIS (3 Unidades)</h3>
+            <p>Precio Sugerido: <span class="val" id="p3"></span></p>
+            <p>Ganancia Total Estimada: <span class="profit" id="g3"></span></p>
+            <p class="warning">* Ganas el 100% en el 1ero y 50% en los otros dos.</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function calcular() {
+    const costo = parseFloat(document.getElementById('costo').value);
+    const envio = parseFloat(document.getElementById('envio').value);
+    const gBase = parseFloat(document.getElementById('gananciaBase').value);
+    const efect = parseFloat(document.getElementById('efectividad').value) / 100;
+
+    // 1 UNIDAD
+    // Precio = Costo + Envío + Ganancia deseada
+    const precio1 = costo + envio + gBase;
+    const gananciaReal1 = (precio1 * efect) - (costo + envio);
+
+    // 1+1 AL 50% DE GANANCIA
+    // Precio = (Costo*2) + Envío + G.Base + (G.Base * 0.5)
+    const precio2 = (costo * 2) + envio + gBase + (gBase * 0.5);
+    const gananciaReal2 = (precio2 * efect) - ((costo * 2) + envio);
+
+    // 2+1 GRATIS (3 unidades)
+    // Precio = (Costo*3) + Envío + G.Base + (G.Base * 0.5) + (G.Base * 0.5)
+    // Según tu lógica: 1 gana 100% y los otros dos ganan 50% cada uno
+    const precio3 = (costo * 3) + envio + gBase + (gBase * 0.5) + (gBase * 0.5);
+    const gananciaReal3 = (precio3 * efect) - ((costo * 3) + envio);
+
+    // Mostrar resultados
+    document.getElementById('results').style.display = 'block';
+    
+    document.getElementById('p1').innerText = '$' + precio1.toFixed(2);
+    document.getElementById('g1').innerText = '$' + gananciaReal1.toFixed(2);
+    
+    document.getElementById('p2').innerText = '$' + precio2.toFixed(2);
+    document.getElementById('g2').innerText = '$' + gananciaReal2.toFixed(2);
+    
+    document.getElementById('p3').innerText = '$' + precio3.toFixed(2);
+    document.getElementById('g3').innerText = '$' + gananciaReal3.toFixed(2);
+}
+</script>
+
+</body>
+</html>
